@@ -2,10 +2,12 @@ package com.xzymon.arachne.service;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import org.openqa.selenium.By;
 import org.openqa.selenium.Cookie;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -18,10 +20,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
-public class SeleniumScrapingService {
+public class SeleniumScrapingService implements ScrapingService {
 
 	@Value("${list.url.cookies.preload}")
 	private String preloadCookiesUrl;
+
+	@Value("${scraping.stq.url.start}")
+	private String urlStart;
 
 	private WebDriver driver;
 	private WebDriverWait wait;
@@ -29,7 +34,7 @@ public class SeleniumScrapingService {
 	private Map<String, String> defaultCookies = new HashMap<>();
 
 	@PostConstruct
-	public void initializeDriver() {
+	private void initializeDriver() {
 		// WebDriverManager automatycznie pobiera najnowszy ChromeDriver
 		WebDriverManager.chromedriver().setup();
 
@@ -61,32 +66,7 @@ public class SeleniumScrapingService {
 		setCookiesForSite();
 	}
 
-	public void navigateWithCookies(String url) {
-		// Najpierw przejdź na stronę
-		driver.get(url);
-
-		// Dodaj cookies
-		for (Map.Entry<String, String> entry : defaultCookies.entrySet()) {
-			Cookie cookie = new Cookie.Builder(entry.getKey(), entry.getValue())
-					.domain(extractDomain(url))
-					.path("/")
-					.build();
-			driver.manage().addCookie(cookie);
-		}
-
-		// Odśwież stronę
-		driver.navigate().refresh();
-	}
-
-	private String extractDomain(String url) {
-		try {
-			return new java.net.URL(url).getHost();
-		} catch (Exception e) {
-			return url.replaceAll("https?://", "").split("/")[0];
-		}
-	}
-
-	public void addCookies(String domain, Map<String, String> cookies) {
+	private void addCookies(String domain, Map<String, String> cookies) {
 		// Najpierw przejdź na domenę
 		driver.get("https://" + domain);
 
@@ -100,7 +80,7 @@ public class SeleniumScrapingService {
 		driver.navigate().refresh();
 	}
 
-	public void setCookiesForSite() {
+	private void setCookiesForSite() {
 		Map<String, String> cookies = new HashMap<>();
 
 		cookies.put("uid", "pl5b6sgwq7y9p6cissmu18k4oh");
@@ -118,17 +98,50 @@ public class SeleniumScrapingService {
 	}
 
 	@PreDestroy
-	public void closeDriver() {
+	private void closeDriver() {
 		if (driver != null) {
 			driver.quit();
 		}
 	}
 
-	public WebDriver getDriver() {
+	private WebDriver getDriver() {
 		return driver;
 	}
 
-	public WebDriverWait getWait() {
+	private WebDriverWait getWait() {
 		return wait;
+	}
+
+	public Document scrapeArticlesListPageDoc(int page) {
+		String url = urlStart + page;
+		return scrapUrl(url);
+	}
+
+	public Document scrapeArticleDoc(String url) {
+		return scrapUrl(url);
+	}
+
+	private Document scrapUrl(String url) {
+		try {
+			// Przejdź na stronę
+			getDriver().get(url);
+
+			// Poczekaj na załadowanie treści (dostosuj selektor do rzeczywistej strony)
+			getWait().until(
+					ExpectedConditions.presenceOfElementLocated(By.cssSelector("body"))
+			);
+
+			// Dodatkowe oczekiwanie na JavaScript
+			Thread.sleep(2000);
+
+			// Pobierz wyrenderowany HTML
+			String pageSource = getDriver().getPageSource();
+
+			// Konwertuj do Jsoup Document
+			return Jsoup.parse(pageSource);
+
+		} catch (Exception e) {
+			throw new RuntimeException("Błąd podczas pobierania strony: " + url, e);
+		}
 	}
 }

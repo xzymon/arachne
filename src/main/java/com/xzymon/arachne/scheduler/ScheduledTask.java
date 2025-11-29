@@ -49,7 +49,7 @@ public class ScheduledTask {
 				pendingRequests.forEach(request -> {
 					log.info("Scrapping request: " + request.toString());
 					if (request.getKind().equals(StqScrapRequestKind.START_WITH)) {
-						this.stooqScrapingService.scrapeAndSaveStooqNewsUntil(request, request.getPageNumber(), request.getUntilUrl());
+						this.stooqScrapingService.enterScrapingArticlesListPagesWithConstraints(request, request.getPageNumber(), request.getUntilUrl());
 						request.setStatus(StqScrapRequestStatus.FINISHED);
 						request.setProcessed(LocalDateTime.now());
 						stqScrapRequestRepository.save(request);
