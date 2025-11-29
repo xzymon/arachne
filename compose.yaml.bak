@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17.2-alpine3.20
+    shm_size: 128mb
+    volumes:
+      - data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: arachne
+      POSTGRES_USER: arachne
+      POSTGRES_DB: arachne
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - 5432:5432
+volumes:
+  data:

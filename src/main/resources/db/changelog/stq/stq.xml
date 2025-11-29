@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+				   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+				   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+	<changeSet id="stq-0" author="xzymon">
+		<createSequence incrementBy="50" sequenceName="stq_articles_seq" startValue="1"/>
+	</changeSet>
+
+	<changeSet id="stq-1" author="xzymon">
+		<createSequence incrementBy="1" sequenceName="stq_png_subdir_seq" startValue="1"/>
+	</changeSet>
+
+	<changeSet id="stq_scrap_request-0" author="xzymon">
+		<createSequence incrementBy="1" sequenceName="stq_scrap_request_id_seq" startValue="1"/>
+	</changeSet>
+
+	<changeSet id="stq_scrap_request-1" author="xzymon">
+		<createTable tableName="stq_scrap_request">
+			<column name="id" type="bigint">
+				<constraints primaryKey="true" nullable="false"/>
+			</column>
+			<column name="page_number" type="integer"/>
+			<column name="until_url" type="varchar(255)"/>
+			<column name="kind" type="varchar(50)"/>
+			<column name="status" type="varchar(50)"/>
+			<column name="created" type="timestamp"/>
+			<column name="processed" type="timestamp"/>
+		</createTable>
+	</changeSet>
+
+	<changeSet id="list-entry-0" author="xzymon">
+		<createSequence incrementBy="50" sequenceName="list_entry_id_seq" startValue="1"/>
+	</changeSet>
+
+	<changeSet id="list-entry-1" author="xzymon">
+		<createTable tableName="list_entry">
+			<column name="id" type="bigint">
+				<constraints primaryKey="true" nullable="false"/>
+			</column>
+			<column name="date_string" type="varchar(255)"/>
+			<column name="title" type="varchar(255)"/>
+			<column name="url" type="varchar(255)">
+				<constraints unique="true"/>
+			</column>
+			<column name="provider" type="varchar(255)"/>
+			<column name="category" type="varchar(255)"/>
+			<column name="status" type="varchar(50)"/>
+			<column name="created" type="timestamp"/>
+			<column name="last_updated" type="timestamp"/>
+			<column name="content_downloaded" type="timestamp"/>
+			<column name="original_page" type="integer"/>
+			<column name="parent_request_id" type="bigint">
+				<constraints foreignKeyName="fk_list_entry_parent_request" references="stq_scrap_request(id)"/>
+			</column>
+			<column name="content" type="text"/>
+		</createTable>
+	</changeSet>
+	
+	
+</databaseChangeLog>
