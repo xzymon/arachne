@@ -5,4 +5,5 @@
                    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
 	<include file="stq/stq.xml" relativeToChangelogFile="true"/>
+	<include file="runtime/runtime.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

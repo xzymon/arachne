@@ -3,8 +3,8 @@
 NEW_ARCHIVE_FILE_WITH_VOLUME_DATA="arachne-prod-volume.tar.gz"
 DOCKER_IMAGES_LOCAL_STORAGE_DIR=${DOCKER_IMAGES_USER_STORAGE_DIR}
 
-DOCKER_CNTNR_TARGET="arachne-postgres-prod"
-#DOCKER_CNTNR_TARGET="arachne-postgres-test"
+#DOCKER_CNTNR_TARGET="arachne-postgres-prod"
+DOCKER_CNTNR_TARGET="arachne-postgres-test"
 ARCHIVE_FILE_WITH_VOLUME_DATA="arachne-prod-volume.tar.gz"
 image_archive_name="arachne-img-prod.tar"
 

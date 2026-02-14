@@ -1,4 +1,4 @@
-package com.xzymon.arachne.service;
+package com.xzymon.arachne.service.scrap;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -10,6 +10,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@Profile(value = "prod")
 public class SeleniumScrapingService implements ScrapingService {
 
 	@Value("${list.url.cookies.preload}")
@@ -28,6 +30,9 @@ public class SeleniumScrapingService implements ScrapingService {
 	@Value("${scraping.stq.url.start}")
 	private String urlStart;
 
+	@Value("${wdm.forcedDriverVersion}")
+	private String forcedDriverVersion;
+
 	private WebDriver driver;
 	private WebDriverWait wait;
 
@@ -35,8 +40,7 @@ public class SeleniumScrapingService implements ScrapingService {
 
 	@PostConstruct
 	private void initializeDriver() {
-		// WebDriverManager automatycznie pobiera najnowszy ChromeDriver
-		WebDriverManager.chromedriver().setup();
+		setupDriver();
 
 		// Przygotuj domyślne cookies
 		defaultCookies.put("accept-cookies", "true");
@@ -53,7 +57,7 @@ public class SeleniumScrapingService implements ScrapingService {
 		options.addArguments("--window-size=1920,1080");
 
 		// User Agent jak prawdziwa przeglądarka
-		options.addArguments("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36");
+		options.addArguments("--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.7499.42 Safari/537.36");
 
 		// Wyłączenie obrazków dla szybkości (opcjonalnie)
 		options.addArguments("--disable-images");
@@ -64,20 +68,6 @@ public class SeleniumScrapingService implements ScrapingService {
 
 		// załadowanie strony po raz pierwszy - tak aby ustawić ciasteczka - tak by kolejne wywołania już szły z ciasteczkami
 		setCookiesForSite();
-	}
-
-	private void addCookies(String domain, Map<String, String> cookies) {
-		// Najpierw przejdź na domenę
-		driver.get("https://" + domain);
-
-		// Dodaj cookies
-		for (Map.Entry<String, String> entry : cookies.entrySet()) {
-			Cookie cookie = new Cookie(entry.getKey(), entry.getValue());
-			driver.manage().addCookie(cookie);
-		}
-
-		// Odśwież stronę żeby cookies zostały zastosowane
-		driver.navigate().refresh();
 	}
 
 	private void setCookiesForSite() {
@@ -97,6 +87,20 @@ public class SeleniumScrapingService implements ScrapingService {
 		addCookies(preloadCookiesUrl, cookies);
 	}
 
+	private void addCookies(String domain, Map<String, String> cookies) {
+		// Najpierw przejdź na domenę
+		driver.get("https://" + domain);
+
+		// Dodaj cookies
+		for (Map.Entry<String, String> entry : cookies.entrySet()) {
+			Cookie cookie = new Cookie(entry.getKey(), entry.getValue());
+			driver.manage().addCookie(cookie);
+		}
+
+		// Odśwież stronę żeby cookies zostały zastosowane
+		driver.navigate().refresh();
+	}
+
 	@PreDestroy
 	private void closeDriver() {
 		if (driver != null) {
@@ -104,19 +108,13 @@ public class SeleniumScrapingService implements ScrapingService {
 		}
 	}
 
-	private WebDriver getDriver() {
-		return driver;
-	}
-
-	private WebDriverWait getWait() {
-		return wait;
-	}
-
+	@Override
 	public Document scrapeArticlesListPageDoc(int page) {
 		String url = urlStart + page;
 		return scrapUrl(url);
 	}
 
+	@Override
 	public Document scrapeArticleDoc(String url) {
 		return scrapUrl(url);
 	}
@@ -143,5 +141,31 @@ public class SeleniumScrapingService implements ScrapingService {
 		} catch (Exception e) {
 			throw new RuntimeException("Błąd podczas pobierania strony: " + url, e);
 		}
+	}
+
+	private void setupDriver() {
+		if (forcedDriverVersion != null && !forcedDriverVersion.isEmpty()) {
+			setupDriverWithForcedVersion();
+		} else {
+			setupDriverWithOnlineVersionCheck();
+		}
+	}
+
+	private void setupDriverWithForcedVersion() {
+		WebDriverManager.chromedriver().driverVersion(forcedDriverVersion).setup();
+	}
+
+	private void setupDriverWithOnlineVersionCheck() {
+		// WebDriverManager automatycznie pobiera najnowszy ChromeDriver
+		// - i cacheuje go w katalogu użytkownika tu: ~/.cache/selenium/chromedriver/linux64
+		WebDriverManager.chromedriver().setup();
+	}
+
+	private WebDriver getDriver() {
+		return driver;
+	}
+
+	private WebDriverWait getWait() {
+		return wait;
 	}
 }

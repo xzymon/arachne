@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+          http://www.liquibase.org/xml/ns/dbchangelog
+          https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-scrapping-runtime-flags" author="your-name">
+        <createTable tableName="scrapping_runtime_flags">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="requests_processing_active" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="articles_processing_active" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="timestamp" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- opcjonalnie: komentarze (zależnie od DB) -->
+        <!-- <addRemarks .../> -->
+
+        <!-- inicjalizacja jedynego wiersza -->
+        <insert tableName="scrapping_runtime_flags">
+            <column name="id" valueNumeric="1"/>
+            <column name="requests_processing_active" valueBoolean="true"/>
+            <column name="articles_processing_active" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

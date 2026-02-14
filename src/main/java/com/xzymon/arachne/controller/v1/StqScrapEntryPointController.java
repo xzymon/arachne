@@ -1,8 +1,8 @@
 package com.xzymon.arachne.controller.v1;
 
 import com.xzymon.arachne.service.RegisterRequestService;
-import com.xzymon.arachne.service.ScrapingService;
-import com.xzymon.arachne.service.StooqScrapingService;
+import com.xzymon.arachne.service.ScrapingManagementService;
+import com.xzymon.arachne.service.scrap.ScrapingService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class StqScrapEntryPointController {
 
 	private ScrapingService scrapingService;
-	private StooqScrapingService stooqScrapingService;
+	private ScrapingManagementService scrapingManagementService;
 	private RegisterRequestService registerRequestService;
 
-	public StqScrapEntryPointController(ScrapingService scrapingService, StooqScrapingService stooqScrapingService, RegisterRequestService registerRequestService) {
+	public StqScrapEntryPointController(ScrapingService scrapingService, ScrapingManagementService scrapingManagementService, RegisterRequestService registerRequestService) {
 		this.scrapingService = scrapingService;
-		this.stooqScrapingService = stooqScrapingService;
+		this.scrapingManagementService = scrapingManagementService;
 		this.registerRequestService = registerRequestService;
 	}
 

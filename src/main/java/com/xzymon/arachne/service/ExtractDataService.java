@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -70,21 +71,25 @@ public class ExtractDataService {
 		ListEntryDto entry;
 		ListEntryDto.ListEntryDtoBuilder entryBuilder;
 		int counter = 0;
-		for (Node trNode : listOfTrs) {
-			entryBuilder = ListEntryDto.builder();
-			tdsOfTr = trNode.childNodes();
-			dateStringNode = tdsOfTr.get(0);
-			titleNode = tdsOfTr.get(1);
-			categoryNode = tdsOfTr.get(2);
-			log.info("Extracting entry {} of {}...", counter++, listOfTrs.size());
-			extractDateNode(dateStringNode, entryBuilder);
-			extractTitleNode(titleNode, entryBuilder);
-			extractCategoryNode(categoryNode, entryBuilder);
-			entry = entryBuilder.build();
-			entriesList.add(entry);
-			untilReached = untilReached || (!entry.getUrl().equals(null) && entry.getUrl().equals(untilUrl));
-			if (untilReached) {
-				break;
+		for (Node trElementOrTextNode : listOfTrs) {
+			if (trElementOrTextNode instanceof Element) {
+				entryBuilder = ListEntryDto.builder();
+				tdsOfTr = trElementOrTextNode.childNodes().stream()
+						.filter(node -> node instanceof Element)
+						.collect(Collectors.toList());
+				dateStringNode = tdsOfTr.get(0);
+				titleNode = tdsOfTr.get(1);
+				categoryNode = tdsOfTr.get(2);
+				log.info("Extracting entry {} of {}...", counter++, listOfTrs.size());
+				extractDateNode(dateStringNode, entryBuilder);
+				extractTitleNode(titleNode, entryBuilder);
+				extractCategoryNode(categoryNode, entryBuilder);
+				entry = entryBuilder.build();
+				entriesList.add(entry);
+				untilReached = untilReached || (!entry.getUrl().equals(null) && entry.getUrl().equals(untilUrl));
+				if (untilReached) {
+					break;
+				}
 			}
 		}
 		// i tu już wstawić do bazy obiekty ListEntry
@@ -94,7 +99,7 @@ public class ExtractDataService {
 
 	private void extractDateNode(Node source, ListEntryDto.ListEntryDtoBuilder entryBuilder) {
 		List<Node> childNodes = source.childNodes();
-		entryBuilder.dateString(((TextNode)childNodes.get(0)).getWholeText());
+		entryBuilder.dateString(((TextNode)childNodes.get(0)).getWholeText().trim());
 	}
 
 	private void extractTitleNode(Node source, ListEntryDto.ListEntryDtoBuilder entryBuilder) {
@@ -118,7 +123,7 @@ public class ExtractDataService {
 		if (source.nodeName().equals("span")) {
 			Node aNode = source.childNodes().get(0);
 			String url = aNode.attr("href");
-			String title = ((TextNode) aNode.childNodes().get(0)).getWholeText();
+			String title = ((TextNode) aNode.childNodes().get(0)).getWholeText().trim();
 			entryBuilder.url(url); // przy korzystaniu z tego trzeba robić list.url.prefix + url
 			entryBuilder.title(title);
 			log.info("Extracted title: {} (url: {})", title, url);
@@ -129,8 +134,8 @@ public class ExtractDataService {
 
 	private void extractCategoryNode(Node source, ListEntryDto.ListEntryDtoBuilder entryBuilder) {
 		List<Node> childNodes = source.childNodes();
-		String provider = ((TextNode) childNodes.get(0).childNodes().get(0)).getWholeText();
-		String categoryWholeText = ((TextNode) childNodes.get(1)).getWholeText();
+		String provider = ((TextNode) childNodes.get(0).childNodes().get(0)).getWholeText().trim();
+		String categoryWholeText = ((TextNode) childNodes.get(1)).getWholeText().trim();
 		String[] categorySplit = categoryWholeText.split(" - ");
 		String category = categorySplit.length > 1 ? categorySplit[1] : categoryWholeText;
 		entryBuilder.provider(provider);
@@ -141,14 +146,14 @@ public class ExtractDataService {
 		ArticlePage articlePage = new ArticlePage();
 		Elements fontElements = doc.selectXpath(articleXPath);
 		List<Node> childNodes = fontElements.get(0).childNodes();
-		String extendedDateString = ((TextNode) childNodes.get(3)).getWholeText();
+		String extendedDateString = ((TextNode) childNodes.get(3)).getWholeText().trim();
 		articlePage.setExtendedDate(extendedDateString);
 
 		if (childNodes.size() > 7) {
 			StringBuilder contentBuilder = new StringBuilder();
 			for (int i = 7; i < childNodes.size(); i++) {
 				if (childNodes.get(i) instanceof TextNode) {
-					contentBuilder.append(((TextNode) childNodes.get(i)).getWholeText());
+					contentBuilder.append(((TextNode) childNodes.get(i)).getWholeText().trim());
 				} else if (childNodes.get(i) instanceof Element) {
 					Element element = (Element) childNodes.get(i);
 					switch (element.tagName()) {
@@ -173,13 +178,13 @@ public class ExtractDataService {
 						case "span":
 							Node spanChild = element.childNodes().get(0);
 							if (spanChild instanceof TextNode) {
-								String spanText = ((TextNode) element.childNodes().get(0)).getWholeText();
+								String spanText = ((TextNode) element.childNodes().get(0)).getWholeText().trim();
 								contentBuilder.append("<span>" + spanText + "</span>");
 							} else {
 								if (spanChild instanceof Element) {
 									Element spanChildElement = (Element) spanChild;
 									if (spanChildElement.tagName().equals("font")) {
-										String fontText = ((TextNode) spanChildElement.childNodes().get(0)).getWholeText();
+										String fontText = ((TextNode) spanChildElement.childNodes().get(0)).getWholeText().trim();
 										contentBuilder.append("<span><font>" + fontText + "</font></span>");
 									}
 								}

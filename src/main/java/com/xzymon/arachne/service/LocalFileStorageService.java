@@ -26,18 +26,32 @@ public class LocalFileStorageService {
 		return Paths.get(listDirStringPath +"/" + id + ".html");
 	}
 
-	/*
-	public Document loadArticlesListPageDocument(String id) {
+	private Path getArticlePathForId(String id) {
+		return Paths.get(articleDirStringPath +"/" + id + ".html");
+	}
 
-	}*/
+	public String loadArticlesListPageContentString(String id) {
+		return loadDocFromPath(getArticlesListPagePathForId(id));
+	}
+
+	public String loadArticleContentString(String id) {
+		return loadDocFromPath(getArticlePathForId(id));
+	}
+
+	private String loadDocFromPath(Path path) {
+		try {
+			return Files.readString(path, StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
 
 	public Path storeArticlesListPageDocument(Document doc, String id) {
 		return storeDocAtPath(doc, getArticlesListPagePathForId(id));
 	}
 
 	public Path storeArticleDocument(Document doc, String id) {
-		Path filePath = Paths.get(articleDirStringPath +"/" + id + ".html");
-		return storeDocAtPath(doc, filePath);
+		return storeDocAtPath(doc, getArticlePathForId(id));
 	}
 
 	public Path storeArticlePng(Document doc, String id) {
@@ -45,16 +59,7 @@ public class LocalFileStorageService {
 		return storeDocAtPath(doc, filePath);
 	}
 
-	/*
-	private Document loadDocFromPath(Path path) {
-		try {
-			return Files.readString(path, StandardCharsets.UTF_8);
-		} catch (IOException e) {
-			throw new RuntimeException(e);
-		}
-	}*/
-
-	public Path storeDocAtPath(Document doc, Path path) {
+	private Path storeDocAtPath(Document doc, Path path) {
 		try {
 			return Files.writeString(path, doc.html(), StandardCharsets.UTF_8);
 		} catch (IOException e) {

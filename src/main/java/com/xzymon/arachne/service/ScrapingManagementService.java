@@ -3,6 +3,7 @@ package com.xzymon.arachne.service;
 import com.xzymon.arachne.model.ListEntry;
 import com.xzymon.arachne.model.StqScrapRequest;
 import com.xzymon.arachne.model.StqScrapRequestKind;
+import com.xzymon.arachne.service.scrap.ScrapingService;
 import com.xzymon.arachne.utils.ArticlePage;
 import com.xzymon.arachne.utils.ListPage;
 import lombok.extern.slf4j.Slf4j;
@@ -12,28 +13,38 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class StooqScrapingService {
+public class ScrapingManagementService {
 
 	@Value("${list.url.prefix}")
 	private String urlPrefix;
 
-	private final SeleniumScrapingService seleniumService;
+	@Value("${filesystem.save.article}")
+	private Boolean saveArticle;
+
+	@Value("${filesystem.save.list}")
+	private Boolean saveList;
+
+	private final ScrapingService scrapingService;
 	private final LocalFileStorageService localFileStorageService;
 	private final ExtractDataService extractDataService;
 
-	public StooqScrapingService(SeleniumScrapingService seleniumService, LocalFileStorageService localFileStorageService, ExtractDataService extractDataService) {
-		this.seleniumService = seleniumService;
+	public ScrapingManagementService(ScrapingService scrapingService, LocalFileStorageService localFileStorageService, ExtractDataService extractDataService) {
+		this.scrapingService = scrapingService;
 		this.localFileStorageService = localFileStorageService;
 		this.extractDataService = extractDataService;
 	}
 
 	public ListPage scrapArticlesListPage(StqScrapRequest request, Integer pageNumber, String urlBreakingScraping) {
+		waitToCheatServer();
+
 		log.info("Scraping page {}...", pageNumber);
 
-		Document articlesListPageDoc = seleniumService.scrapeArticlesListPageDoc(pageNumber);
+		Document articlesListPageDoc = scrapingService.scrapeArticlesListPageDoc(pageNumber);
 
 		// Zapisz surowy HTML
-		localFileStorageService.storeArticlesListPageDocument(articlesListPageDoc, "stooq_list_" + pageNumber + "_" + System.currentTimeMillis());
+		if (saveList) {
+			localFileStorageService.storeArticlesListPageDocument(articlesListPageDoc, "stooq_list_" + pageNumber + "_" + System.currentTimeMillis());
+		}
 
 		ListPage listPage = extractDataService.extractLimit(articlesListPageDoc, pageNumber);
 
@@ -44,10 +55,12 @@ public class StooqScrapingService {
 	}
 
 	public void enterScrapingArticlesListPagesWithConstraints(StqScrapRequest request, Integer startOnPageNumber, String urlBreakingScraping) {
-		Document articlesListPageDoc = seleniumService.scrapeArticlesListPageDoc(startOnPageNumber);
+		Document articlesListPageDoc = scrapingService.scrapeArticlesListPageDoc(startOnPageNumber);
 
 		// Zapisz surowy HTML
-		localFileStorageService.storeArticlesListPageDocument(articlesListPageDoc, "stooq_list_" + startOnPageNumber + "_" + System.currentTimeMillis());
+		if (saveList) {
+			localFileStorageService.storeArticlesListPageDocument(articlesListPageDoc, "stooq_list_" + startOnPageNumber + "_" + System.currentTimeMillis());
+		}
 
 		if (request.getKind().equals(StqScrapRequestKind.START_WITH)) {
 			ListPage initListPage = extractDataService.extractLimit(articlesListPageDoc, request.getPageNumber());
@@ -59,7 +72,7 @@ public class StooqScrapingService {
 			Integer currentPage = request.getPageNumber();
 			// Wydobądź konkretne dane (dostosuj selektory!)
 			//extractNewsData(doc);
-			while (!currentListPage.isUntilReached() || !currentPage.equals(currentListPage.getTotalPages())) {
+			while (!currentListPage.isUntilReached() || (!currentListPage.isUntilReached() && !currentPage.equals(currentListPage.getTotalPages()))) {
 				currentPage++;
 				currentListPage = scrapArticlesListPage(request, currentPage, urlBreakingScraping);
 			}
@@ -72,10 +85,12 @@ public class StooqScrapingService {
 		waitToCheatServer();
 
 		log.info("Scraping article {}...", url);
-		Document articleDoc = seleniumService.scrapeArticleDoc(url);
+		Document articleDoc = scrapingService.scrapeArticleDoc(url);
 
 		// Zapisz surowy HTML
-		localFileStorageService.storeArticleDocument(articleDoc, "article_" + listEntry.getId() + "_" + System.currentTimeMillis());
+		if (saveArticle) {
+			localFileStorageService.storeArticleDocument(articleDoc, "article_" + listEntry.getId() + "_" + System.currentTimeMillis());
+		}
 
 		ArticlePage articlePage = extractDataService.extractArticleContentData(articleDoc);
 
