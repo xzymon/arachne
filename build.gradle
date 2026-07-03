@@ -30,16 +30,19 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.liquibase:liquibase-core'
-	implementation "org.seleniumhq.selenium:selenium-java:4.16.1"
-	implementation "io.github.bonigarcia:webdrivermanager:5.6.2"
-	implementation "org.jsoup:jsoup:1.17.2"
-	implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+	implementation "org.seleniumhq.selenium:selenium-java:${selenium_java_version}"
+	implementation "io.github.bonigarcia:webdrivermanager:${webdrivermanager_version}"
+	implementation "org.jsoup:jsoup:${jsoup_version}"
+	implementation "org.mapstruct:mapstruct:${mapstruct_version}"
+	implementation "com.fasterxml:classmate:${classmate_version}"
+	implementation 'jakarta.xml.bind:jakarta.xml.bind-api'
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 	implementation 'org.postgresql:postgresql'
+	runtimeOnly 'org.glassfish.jaxb:jaxb-runtime'
 	annotationProcessor 'org.projectlombok:lombok'
-	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+	annotationProcessor "org.mapstruct:mapstruct-processor:${mapstruct_version}"
 	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

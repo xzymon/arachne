@@ -67,7 +67,7 @@ public class ScheduledTask {
 				log.info("No list entries to scrap");
 			} else {
 				pendingListEntries.forEach(entry -> {
-					log.info("Scrapping entry: " + entry.getUrl());
+					 log.info("Scrapping entry: " + entry.getUrl());
 					scrapingManagementService.scrapeAndSaveArticle(entry);
 
 				});
