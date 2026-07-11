@@ -1,5 +1,6 @@
 package com.xzymon.arachne.service;
 
+import com.xzymon.arachne.helper.URLHelper;
 import com.xzymon.arachne.model.ListEntry;
 import com.xzymon.arachne.model.StqScrapRequest;
 import com.xzymon.arachne.model.StqScrapRequestKind;
@@ -80,7 +81,7 @@ public class ScrapingManagementService {
 	}
 
 	public void scrapeAndSaveArticle(ListEntry listEntry) {
-		String url = urlPrefix + listEntry.getUrl();
+		String url = urlPrefix + URLHelper.coreToURL(listEntry.getUrl());
 
 		waitToCheatServer();
 

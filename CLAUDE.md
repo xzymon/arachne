@@ -66,6 +66,17 @@ A random 0–10 second delay is inserted between requests to avoid rate limiting
 - `ScrappingRuntimeFlagsController` (`PATCH /api/v1/admin/runtime-flags`) — toggles `requestsProcessingActive`/`articlesProcessingActive` at runtime without restart.
 - `StqScrapEntryPointController` (`GET /api/v1/stq-scrap/start`, `/startUntil`) — registers a new `StqScrapRequest` for the scheduler to pick up.
 
+**Enhancement phase (post-scraping cleanup, triggered manually):**
+
+After a `ListEntry` reaches `DOWNLOADED`, it can be run through an `Enhancer` to normalize/derive fields before being considered done. This is a separate, manually-triggered step — it does not run on the `ScheduledTask` cron.
+
+- `Enhancer` (interface) — `getName()` + `enhance(ListEntry entry)`.
+- `ListEntryEnhancer` (name `"listEntry"`) — the only implementation currently. Parses `dateString` (Polish weekday/month abbreviations, e.g. `"wto, 10 gru 2024, 10:57"`) into `extractedDate`, strips the `"- "` prefix from `category`, and sets `contentLength` from `content`.
+- `ListEntryEnhancingManagementService.runEnhancer(Enhancer, maxId)` — loads all `DOWNLOADED` entries with `id <= maxId`, runs the enhancer on each, and sets status to `ENHANCED` on success or `ENHANCE_ERROR` on failure (per-entry, so one bad entry doesn't abort the batch).
+- `EnhancerController` (`GET /v1/enhance/{name}?maxId=`) — looks up the named enhancer and triggers `runEnhancer` for it.
+
+`ListEntryStatus` values: `NEW` → `DOWNLOADED` → `ENHANCED` (or `ENHANCE_ERROR`), plus `ERROR` for scraping failures.
+
 ## ChromeDriver Configuration
 
 `SeleniumScrapingService` resolves ChromeDriver in this priority order:

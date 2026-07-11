@@ -58,5 +58,11 @@
 		</createTable>
 	</changeSet>
 	
-	
+	<changeSet id="list-entry-2" author="xzymon">
+		<addColumn tableName="list_entry">
+			<column name="extracted_date" type="timestamp"/>
+			<column name="content_length" type="integer"/>
+		</addColumn>
+	</changeSet>
+
 </databaseChangeLog>

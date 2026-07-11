@@ -62,6 +62,13 @@ public class ListEntry {
 	@Column(name = "content", columnDefinition = "TEXT")
 	private String content;
 
+	@Column(name = "extracted_date")
+	@Temporal(TemporalType.TIMESTAMP)
+	private LocalDateTime extractedDate;
+
+	@Column(name = "content_length")
+	private Integer contentLength;
+
 	@PrePersist
 	public void prePersist() {
 		this.status = ListEntryStatus.NEW;

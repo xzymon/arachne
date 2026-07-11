@@ -1,6 +1,7 @@
 package com.xzymon.arachne.service;
 
 import com.xzymon.arachne.dto.ListEntryDto;
+import com.xzymon.arachne.helper.URLHelper;
 import com.xzymon.arachne.mapper.DefaultMapper;
 import com.xzymon.arachne.model.ListEntry;
 import com.xzymon.arachne.model.ListEntryStatus;
@@ -86,7 +87,7 @@ public class ExtractDataService {
 				extractCategoryNode(categoryNode, entryBuilder);
 				entry = entryBuilder.build();
 				entriesList.add(entry);
-				untilReached = untilReached || (!entry.getUrl().equals(null) && entry.getUrl().equals(untilUrl));
+				untilReached = untilReached || (!entry.getUrl().equals(null) && URLHelper.coreToURL(entry.getUrl()).equals(untilUrl));
 				if (untilReached) {
 					break;
 				}
@@ -124,7 +125,8 @@ public class ExtractDataService {
 			Node aNode = source.childNodes().get(0);
 			String url = aNode.attr("href");
 			String title = ((TextNode) aNode.childNodes().get(0)).getWholeText().trim();
-			entryBuilder.url(url); // przy korzystaniu z tego trzeba robić list.url.prefix + url
+			// zapisywany jest sam rdzeń (core) - bez prefixu i suffixu - i jest to string w postaci liczby
+			entryBuilder.url(URLHelper.urlToCore(url)); // przy korzystaniu z tego trzeba robić list.url.prefix + url
 			entryBuilder.title(title);
 			log.info("Extracted title: {} (url: {})", title, url);
 		} else {
